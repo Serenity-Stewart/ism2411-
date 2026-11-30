@@ -21,6 +21,20 @@ df.columns = df.columns.str.lower().str.replace(' ','_')
 print(df.columns.tolist())
 
 print("---Exercise 3---")
+
+print("Shape before:", df.shape)
+
+df = df.dropna(subset=['order_id', 'order_date'])
+
+df['unit_price'] = pd.to_numeric(df['unit_price'].astype(str).str.replace('$', '', regex=False).str.replace(',', '', regex=False), errors='coerce')
+df['quantity_sold'] = pd.to_numeric(df['quantity_sold'], errors='coerce')
+
+df['unit_price'] = df['unit_price'].fillna(df['unit_price'].mean())
+df['quantity_sold'] = df['quantity_sold'].fillna(df['quantity_sold'].mean())
+
+print("Shape after:", df.shape)
+print(df.isnull().sum())
+
 print("---Exercise 4---")
 print("---Exercise 5---")
 print("---Exercise 6---")
