@@ -4,6 +4,8 @@ print("---Exercise 1---")
 
 import pandas as pd
 
+import os
+
 df = pd.read_csv('lab14/messy_sales.csv')
 
 print("---DATA INFO---")
@@ -74,3 +76,12 @@ print("\nAfter dropping placeholder quantity_sold = 9999:")
 print(df.describe())
 
 print("---Exercise 7---")
+
+os.makedirs("data", exist_ok=True)
+df.to_csv("data/clean_sales.csv", index=False)
+
+df_reloaded = pd.read_csv("data/clean_sales.csv")
+df_reloaded.info()
+
+df_reloaded = pd.read_csv("data/clean_sales.csv", parse_dates=["order_date"])
+df_reloaded.info()
