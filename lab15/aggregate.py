@@ -9,8 +9,23 @@ df.groupby("region")["revenue"].sum().reset_index()
 
 
 print("---Exercise 2---")
+
+df = pd.read_csv('lab15/clean_sales.csv', parse_dates=["order_date"])
+
+df.groupby("region")["revenue"].sum().reset_index()
+
+df['month'] = df['order_date'].dt.month
+
 print("---Exercise 3---")
+
+df['profit'] = df['revenue'] - df['cost']
+df['margin'] = df['profit'] - df['revenue']
+df['month'] = df['order_date'] - dt.month
+
 print("---Exercise 4---")
 print("---Exercise 5---")
 print("---Exercise 6---")
+
+
+
 print("---Exercise 7---")
