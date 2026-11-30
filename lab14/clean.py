@@ -36,6 +36,26 @@ print("Shape after:", df.shape)
 print(df.isnull().sum())
 
 print("---Exercise 4---")
+
+import pandas as pd
+
+df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+print("NaT count:", df["order_date"].isna().sum())
+
+
+df["unit_price"] = (
+    df["unit_price"]
+    .astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",", "", regex=False)
+    .astype(float)
+)
+
+df["quantity_sold"] = df["quantity_sold"].astype(int)
+df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
+
+print(df.dtypes)
+
 print("---Exercise 5---")
 print("---Exercise 6---")
 print("---Exercise 7---")
