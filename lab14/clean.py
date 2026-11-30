@@ -65,4 +65,12 @@ df = df.drop_duplicates()
 print("New shape:", df.shape)
 
 print("---Exercise 6---")
+
+print(df.describe())
+
+df = df[df['quantity_sold'] != 9999]
+
+print("\nAfter dropping placeholder quantity_sold = 9999:")
+print(df.describe())
+
 print("---Exercise 7---")
