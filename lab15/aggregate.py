@@ -26,6 +26,10 @@ print("---Exercise 4---")
 print("---Exercise 5---")
 print("---Exercise 6---")
 
+by_region = df.groupby('region').agg({"revenue": "sum", "order_id": "count"}).reset_index()
 
+by_region["aov"] = by_region["revenue"] / by_region["order_id"]
+
+print(by_region.sort_values("aov", ascending=False))
 
 print("---Exercise 7---")
