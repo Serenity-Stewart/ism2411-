@@ -1,4 +1,8 @@
-
+# 1.) I would say filling because you have to guess values. However, something important to know is why data is missing or 
+# why there's duplicated data.
+# 2.) No. This is because they van only see what my data does rather than why. However, I think with enough focus they could figure it out. 
+# 3.) I hadn't expected to see the "-3268.00" in the revenue rection since every other amount is positive in comparision.
+#
 
 print("---Exercise 1---")
 
