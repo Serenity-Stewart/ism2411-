@@ -1,4 +1,13 @@
+# 1.) Yes, this is because of the simple labels and helpful numerical orders of highest to lowest, etc.
+# 2.) [top category/region] drove [amount] which is [x]% above the average [average].
+# [top product] accounted for [amount] units, which is [x]% above the average.
+# [month/quart] generated [amount] in revenue which is [x]% above the monthly average.
+# 3.) The most unclear part for me was attwmpting to initially set the graphs up. Now that i understand, it will be easier to 
+# do and analyze in the capstone project.
+
 print("---Exercise 1---")
+
+# Which sales region generates the highest toal revenue?
 
 import pandas as pd
 import os
@@ -23,6 +32,9 @@ plt.close()
 
 
 print("---Exercise 2---")
+
+# How does the total sales revenue fluctuate across different months of the year?
+
 #df = pd.read_csv('lab15/clean_sales.csv', parse_dates=["order_date"])
 #df.groupby("region")["revenue"].sum().reset_index()
 
@@ -50,6 +62,8 @@ print(f"Month {peak_month} is the peak month, with revenue {pct_above:.1f}% abov
 
 print("---Exercise 3---")
 
+# How are the individual order revenues distributed, and is the typical order size skewed by the extreme outliers?
+
 #df['profit'] = df['revenue'] - df['unit_price']
 #df['margin'] = df['profit'] - df['revenue']
 #df['month'] = df['order_date'].dt.month
@@ -72,6 +86,8 @@ print("The distribution is right-skewed(mean > median), meaning a few unusually 
 
 print("---Exercise 4---")
 
+# Which product categories drive the highest total sales revenue across the business?
+
 aov_by_region = df.groupby('region')['revenue'].mean().sort_values(ascending=False)
 
 plt.figure(figsize=(8,5))
@@ -84,6 +100,8 @@ plt.savefig("charts/q4_ocustom.png", dpi=150)
 plt.close()
 
 print("---Exercise 5---")
+
+# How does total revenue compare across each sales region?
 
 #by_region = (df.groupby('region')['revenue'].sum().reset_index()
 #             .sort_values('revenue', ascending=False))
@@ -103,6 +121,8 @@ plt.close()
 #by_region = (df)
 
 print("---Exercise 6---")
+
+# which region generates the highest order volume and the highest average order value?
 
 by_region = df.groupby('region').agg({"revenue": "sum", "order_id": "count"}).reset_index()
 
