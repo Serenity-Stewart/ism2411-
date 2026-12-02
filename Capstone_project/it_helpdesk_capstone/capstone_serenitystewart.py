@@ -21,3 +21,12 @@ duplicates_removed = df.duplicated().sum()
 df = df.drop_duplicates().copy()
 print(f"Removed {duplicates_removed} exact duplicate rows.")
 
+df["billed_amount"] = (
+    df["billed_amount"]
+    .astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",", "", regex=False)
+    .str.strip()
+)
+df["billed_amount"] = pd.to_numeric(df["billed_amount"], errors="coerce")
+
