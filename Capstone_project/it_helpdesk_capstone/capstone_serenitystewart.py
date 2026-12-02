@@ -8,3 +8,5 @@ os.makedirs("charts", exist_ok=True)
 raw_path = "data/capstone_it_helpdesk.csv"
 clean_path = "data/clean_data.csv"
 
+df = pd.read_csv(raw_path)
+print(f"Initial dataset shape: {df.shape[0]} rows, {df.shape[1]} columns")
