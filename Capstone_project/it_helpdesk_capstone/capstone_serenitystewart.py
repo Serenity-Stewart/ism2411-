@@ -42,3 +42,11 @@ df["opened_date"] = pd.to_datetime(
 invalid_dates_removed = df["opened_date"].isna().sum()
 df = df.dropna(subset=["opened_date"]).copy()
 print(f"Dropped {invalid_dates_removed} rows with missing or impossible dates.")
+
+df["category"] = df["category"].astype(str).str.strip().str.title()
+
+typo_corrections = {
+    "Network": "Network",
+    "Hard Ware": "Hardware",
+}
+df["category"] = df["category"].replace(typo_corrections)
