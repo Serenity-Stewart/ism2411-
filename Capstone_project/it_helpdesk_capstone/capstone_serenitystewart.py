@@ -10,3 +10,9 @@ clean_path = "data/clean_data.csv"
 
 df = pd.read_csv(raw_path)
 print(f"Initial dataset shape: {df.shape[0]} rows, {df.shape[1]} columns")
+
+df.columns = (
+    df.columns.str.strip()
+    .str.lower()
+    .str.replace(" ", "_", regex=False)
+)
