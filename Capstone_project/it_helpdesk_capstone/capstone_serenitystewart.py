@@ -50,3 +50,8 @@ typo_corrections = {
     "Hard Ware": "Hardware",
 }
 df["category"] = df["category"].replace(typo_corrections)
+
+for col in ["priority", "channel", "client_size"]:
+    df[col] = df[col].replace(r"^\s*$", np.nan, regex=True)
+    df[col] = df[col].where(df[col].isna(), df[col].astype(str).str.strip().str.title())
+
