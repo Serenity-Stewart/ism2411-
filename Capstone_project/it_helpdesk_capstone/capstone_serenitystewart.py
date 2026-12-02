@@ -55,3 +55,7 @@ for col in ["priority", "channel", "client_size"]:
     df[col] = df[col].replace(r"^\s*$", np.nan, regex=True)
     df[col] = df[col].where(df[col].isna(), df[col].astype(str).str.strip().str.title())
 
+impossible_hours = (df["resolution_hours"] >= 9999).sum()
+df.loc[df["resolution_hours"] >= 9999, "resolution_hours"] = np.nan
+print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN")
+
