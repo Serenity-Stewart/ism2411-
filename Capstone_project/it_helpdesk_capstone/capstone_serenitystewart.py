@@ -16,3 +16,8 @@ df.columns = (
     .str.lower()
     .str.replace(" ", "_", regex=False)
 )
+
+duplicates_removed = df.duplicated().sum()
+df = df.drop_duplicates().copy()
+print(f"Removed {duplicates_removed} exact duplicate rows.")
+
