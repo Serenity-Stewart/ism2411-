@@ -33,3 +33,12 @@ df["billed_amount"] = pd.to_numeric(df["billed_amount"], errors="coerce")
 df["is_sla_credit"] = df["billed_amount"] < 0
 print(f"Flagged {df['is_sla_credit'].sum()} negative billed_amount rows as SLA credits.")
 
+df["opened_date"] = pd.to_datetime(
+    df["opened_date"].astype(str).str.strip(),
+    format="mixed",
+    errors="coerce"
+)
+
+invalid_dates_removed = df["opened_date"].isna().sum()
+df = df.dropna(subset=["opened_date"]).copy()
+print(f"Dropped {invalid_dates_removed} rows with missing or impossible dates.")
