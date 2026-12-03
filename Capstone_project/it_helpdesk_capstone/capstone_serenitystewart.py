@@ -13,15 +13,43 @@
 # 7.) Outliers that aren't possible (ex. 9999 or 0 hours)
 # 8.) missing values - (ex. in 'Opened Date' and 'Channel') 
 
+#-----code for M13 ----
 
-
-
-
-
-import os
 from pathlib import Path
 import pandas as pd
 import numpy as np
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+DATA_DIR.mkdir(exist_ok=True)
+
+raw_path = DATA_DIR / "capstone_it_helpdesk.csv"
+clean_path = DATA_DIR / "clean_date.csv"
+
+df = pd.read_csv(raw_path)
+
+print("=== M13: RAW DATASET SHAPE ===")
+print(f"Rows: {df.shape[0]}, Columns: {df.shape[1]}\n")
+
+print("=== M13: FIRST 5 ROWS (.head()) ===")
+print(df.head(), "\n")
+
+print("=== M13: DATA TYPES & NON-NULL COUNTS (.info()) ===")
+df.info()
+print()
+
+print("=== M13: SUMMARY STATISTICS (.describe(include='all)) ===")
+print(df.describe(include="all"), "\n")
+
+print("=== M13: MISSING VALUES PER COLUMN ===")
+print(df.isnull().sum(), "\n")
+
+print(f"=== M13: EXACT DUPLICAtES FOUND: {df.duplicated().sum()} ===\n")
+
+
+# M14: cleaning --------------
+
+import os
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
 
