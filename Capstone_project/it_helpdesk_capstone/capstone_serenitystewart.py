@@ -192,3 +192,34 @@ plt.close()
 
 #--------------------------
 
+df["month"] = df["opened_date"].dt.to_period("M")
+q4_summary = (
+    df.groupby("month")
+    .agg(
+        ticket_volume=("ticket_id", "count"),
+        net_revenue=("billed_amount", "sum"),
+    )
+    .sort_index
+)
+q4_summary.index = q4_summary.index.astype(str)
+
+print("=== Q4: MONTHLY TICKET VOLUME & NET REVENUE TREND (2025) ===")
+print(q4_summary.round(2), "\n")
+
+fig, ax1 = plt.subplots(figsize=(10, 5))
+ax1.plot(q4_summary.index, q4_summary["net_revenue"], marker="o", linewidth=2.5, color="#7526b1", label="Net Revenue ($)")
+ax1.set_ylabel("Net Billed Revenue (USD)", color="#897e3f", fonteight="bold")
+ax1.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
+ax1.tick_params(axis="x", rotation=45)
+
+ax2 = ax1.twinx()
+ax2.spined["top"].set_visibility(False)
+ax2.bar(q4_summary.index, q4_summary["ticket_volume"], alpha=0.25, color="#9d458b", label="Ticket Volume")
+ax2.set_ylabel("Monthly Ticket Count", color="#74a054", fontweight="bold")
+
+
+plt.title("Q4: Monthly Ticket Volume vs. Net Billed Revenue (2025)", fontsize=12, fontweight="bold", pad=12)
+fig.legend(loc="upper left", bbox_to_anchor=(0.12, 0.88),frameon=False)
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q4_monthly_volume_and_revenue.png")
+plt.close()
