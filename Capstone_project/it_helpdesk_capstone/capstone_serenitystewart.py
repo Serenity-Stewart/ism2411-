@@ -92,6 +92,8 @@ print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
 df.to_csv(clean_path, index=False)
 print(f"\nExported {len(df)} clean rows to {clean_path}")
 
+#-------------------
+
 q1_summary = (
     df.groupby("category")
     .agg(
@@ -119,7 +121,7 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
 plt.close()
 
-
+#------------------------
 
 priority_order = ["Low", "Medium", "High", "Critical"]
 q2_summary = (
@@ -154,4 +156,39 @@ fig.legend(loc="upper left", bbox_to_anchor=(0.13, 0.88),frameon=False)
 plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q2_resolution_and_sla_by_priority.png")
 plt.close()
+
+#----------------------
+
+csat_df = df.dropna(subset=["resolution_hours", "satisfaction"]).copy()
+bins = [-0.1,2,8,24,500]
+labels = ["Fast (0-2 hrs)", "Standard (2-8 hrs)", "Slow (8-24 hrs)", "Delayed (24+ hrs)"]
+csat_df["speed_tier"] = pd.cut(csat_df["resolution_hours"], bins=bins, labels=labels)
+
+q3_summary = (
+    csat_df.groupby("speed_tier", observed=False)
+    .agg(
+        rated_tickets=("ticket_id", "count"),
+        avg_satisfaction=("satisfaction", "mean"),
+    )
+)
+
+print("=== Q3: CUSTOMER SATISFACTION BY RESOLUTION SPEED TIER ===")
+print(q3_summary.round(2), "\n")
+
+fig, ax = plt.subplots(figsize=(8.5, 5))
+colors = ["#2a9d8f", "#2a499d", "#2a329d", "#712a9d"]
+bars = ax.bar(q3_summary.index, q3_summary["avg_satisfaction"], color=colors, width=0.55)
+ax.set_ylim(0, 5.5)
+ax.set_ylabel("Average Satisfaction rating (1-5 Scale)")
+ax.set_title("Q3: Customer Satisfaction Drops Sharply After 24 Hours", fontsize=12, fontweight="bold", pad=12)
+
+for bar in bars:
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width() / 2, height + 0.1, f"{height:.2f}", ha="center", fontweight="bold")
+
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q3_satisfaction_by_speed.png")
+plt.close()
+
+#--------------------------
 
