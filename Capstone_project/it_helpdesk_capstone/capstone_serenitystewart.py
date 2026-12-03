@@ -91,3 +91,31 @@ print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
 
 df.to_csv(clean_path, index=False)
 print(f"\nExported {len(df)} clean rows to {clean_path}")
+
+q1_summary = (
+    df.groupby("category")
+    .agg(
+        ticket_count=("ticket_id", "count"),
+        gross_revenue=("billed_amount", lambda s: s[s > 0].sum()),
+        sla_credits=("billed_amount", lambda s: s[s < 0].sum()),
+        net_revenue=("billed_amount", "sum"),
+    )
+    .sort_values("net_revenue", ascending=True)
+)
+print("=== Q1: REVENUE & SLA CREDITS BY CATEGORY ===")
+print(q1_summary.sort_values("net_revenue", ascending=False).round(2), "\n")
+
+fig, ax = plt.suplots(figsize=(9, 5))
+y_pos = np.arange(len(q1_summary))
+ax.barh(y_pos - 0.18, q1_summary["gross_revenue"], height=0.36, label="Gross Billed Revenue", color="#059f67")
+ax.barh(y_pos + 0.18, q1_summary["net_revenue"], height=0.36, label="Net Revenue (After SLA Credits)", color="#059f67")
+ax.set_yticks(y_pos)
+ax.set_yticklabels(q1_summary.index)
+ax.xaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
+ax.set_title("Q1: Gross vs. Net Billed Revenue by Ticket Category (2025)", fontdize=12, fontweight="bold", pad=12)
+ax.set_xlabel("Amount (USD)")
+ax.legend(frameon=False, loc="lower right")
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
+plt.close()
+
