@@ -67,3 +67,12 @@ df["channel"] = df["channel"].fillna("Unknown")
 print(f"Imputed {missing_channel} missing 'channel' values with 'unknown'.")
 print(f"Left {df['satisfaction'].isna().sum()} missing 'satisfaction' values as NaN")
 
+print("\n--- CLEANED DATA SUMMARY ---")
+print(df.info())
+print("\nCategory Value Counts:")
+print(df["category"].value_counts())
+print("\nNumeric Summary:")
+print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
+
+df.to_csv(clean_path, index=False)
+print(f"\nExported {len(df)} clean rows to {clean_path}")
