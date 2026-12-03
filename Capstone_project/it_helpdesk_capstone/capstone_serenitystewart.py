@@ -59,3 +59,5 @@ impossible_hours = (df["resolution_hours"] >= 9999).sum()
 df.loc[df["resolution_hours"] >= 9999, "resolution_hours"] = np.nan
 print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN")
 
+df["is_zero_hour"] = df["resolution_hours"] == 0
+print(f"Flagged {df['is_zero_hour'].sum()} zero-hour resolution tickets.")
