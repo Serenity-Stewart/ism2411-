@@ -1,9 +1,24 @@
 import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+CHARTS_DIR = BASE_DIR / "charts"
+
+DATA_DIR.mkdir(exist_ok=True)
+CHARTS_DIR.mkdir(exist_ok=True)
 
 os.makedirs("data", exist_ok=True)
 os.makedirs("charts", exist_ok=True)
+
+
+plt.rcParams["figure.dpi"] = 150
+plt.rcParams["axes.spines.top"] = False
+plt.rcParams["axes.spines.right"] = False
 
 raw_path = "Capstone_project/it_helpdesk_capstone/data/capstone_it_helpdesk.csv"
 clean_path = "Capstone_project/it_helpdesk_capstone/data/clean_data.csv"
