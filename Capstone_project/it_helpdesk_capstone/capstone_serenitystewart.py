@@ -107,14 +107,14 @@ q1_summary = (
 print("=== Q1: REVENUE & SLA CREDITS BY CATEGORY ===")
 print(q1_summary.sort_values("net_revenue", ascending=False).round(2), "\n")
 
-fig, ax = plt.suplots(figsize=(9, 5))
+fig, ax = plt.subplots(figsize=(9, 5))
 y_pos = np.arange(len(q1_summary))
 ax.barh(y_pos - 0.18, q1_summary["gross_revenue"], height=0.36, label="Gross Billed Revenue", color="#059f67")
 ax.barh(y_pos + 0.18, q1_summary["net_revenue"], height=0.36, label="Net Revenue (After SLA Credits)", color="#059f67")
 ax.set_yticks(y_pos)
 ax.set_yticklabels(q1_summary.index)
 ax.xaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
-ax.set_title("Q1: Gross vs. Net Billed Revenue by Ticket Category (2025)", fontdize=12, fontweight="bold", pad=12)
+ax.set_title("Q1: Gross vs. Net Billed Revenue by Ticket Category (2025)", fontsize=12, fontweight="bold", pad=12)
 ax.set_xlabel("Amount (USD)")
 ax.legend(frameon=False, loc="lower right")
 plt.tight_layout()
@@ -139,13 +139,13 @@ print(q2_summary.round(2), "\n")
 fig, ax1 = plt.subplots(figsize=(8.5, 5))
 x = np.arange(len(q2_summary))
 ax1.bar(x - 0.18, q2_summary["avg_resolution_hrs"], width=0.36, color="#2a34ba", label= "Avg Resolution Hours")
-ax1.set_ylabel("Average Resolution Hours", color="#513f89", fonteight="bold")
+ax1.set_ylabel("Average Resolution Hours", color="#513f89", fontweight="bold")
 ax1.set_xticks(x)
 ax1.set_xticklabels(q2_summary.index)
 ax1.set_ylim(0, q2_summary["avg_resolution_hrs"].max() * 1.25)
 
 ax2 = ax1.twinx()
-ax2.spined["top"].set_visibility(False)
+ax2.spines["top"].set_visible(False)
 ax2.bar(x + 0.18, q2_summary["sla_credit_rate"], width=0.36, color="#02d983", label="SLA credit Rate (%)")
 ax2.set_ylabel("Tickets Issued SLA Credit (%)", color="#02d987", fontweight="bold")
 ax2.yaxis.set_major_formatter(mtick.PercentFormatter())
@@ -199,7 +199,7 @@ q4_summary = (
         ticket_volume=("ticket_id", "count"),
         net_revenue=("billed_amount", "sum"),
     )
-    .sort_index
+    .sort_index()
 )
 q4_summary.index = q4_summary.index.astype(str)
 
@@ -208,12 +208,12 @@ print(q4_summary.round(2), "\n")
 
 fig, ax1 = plt.subplots(figsize=(10, 5))
 ax1.plot(q4_summary.index, q4_summary["net_revenue"], marker="o", linewidth=2.5, color="#7526b1", label="Net Revenue ($)")
-ax1.set_ylabel("Net Billed Revenue (USD)", color="#897e3f", fonteight="bold")
+ax1.set_ylabel("Net Billed Revenue (USD)", color="#897e3f", fontweight="bold")
 ax1.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
 ax1.tick_params(axis="x", rotation=45)
 
 ax2 = ax1.twinx()
-ax2.spined["top"].set_visibility(False)
+ax2.spines["top"].set_visible(False)
 ax2.bar(q4_summary.index, q4_summary["ticket_volume"], alpha=0.25, color="#9d458b", label="Ticket Volume")
 ax2.set_ylabel("Monthly Ticket Count", color="#74a054", fontweight="bold")
 
