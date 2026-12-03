@@ -13,7 +13,7 @@
 # 7.) Outliers that aren't possible (ex. 9999 or 0 hours)
 # 8.) missing values - (ex. in 'Opened Date' and 'Channel') 
 
-#-----code for M13 ----
+#M13: Raw Data + code ----
 
 from pathlib import Path
 import pandas as pd
@@ -44,7 +44,7 @@ print(df.describe(include="all"), "\n")
 print("=== M13: MISSING VALUES PER COLUMN ===")
 print(df.isnull().sum(), "\n")
 
-print(f"=== M13: EXACT DUPLICAtES FOUND: {df.duplicated().sum()} ===\n")
+print(f"=== M13: EXACT DUPLICATES FOUND: {df.duplicated().sum()} ===\n")
 
 
 # M14: cleaning --------------
