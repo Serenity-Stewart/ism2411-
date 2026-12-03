@@ -119,3 +119,39 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
 plt.close()
 
+
+
+priority_order = ["Low", "Medium", "High", "Critical"]
+q2_summary = (
+    df.groupby("priority")
+    .agg(
+        tickets=("ticket_id", "count"),
+        avg_resolution_hrs=("resolution_hours", "mean"),
+        sla_credit_rate=("is_sla_credit", lambda s: s.mean() * 100),
+    )
+    .reindex(priority_order)
+)
+print("=== Q2: RESOLUtiON HOURS & SLA CREDIT RATE BY PRIORITY ===")
+print(q2_summary.round(2), "\n")
+
+fig, ax1 = plt.subplots(figsize=(8.5, 5))
+x = np.arange(len(q2_summary))
+ax1.bar(x - 0.18, q2_summary["avg_resolution_hrs"], width=0.36, color="#2a34ba", label= "Avg Resolution Hours")
+ax1.set_ylabel("Average Resolution Hours", color="#513f89", fonteight="bold")
+ax1.set_xticks(x)
+ax1.set_xticklabels(q2_summary.index)
+ax1.set_ylim(0, q2_summary["avg_resolution_hrs"].max() * 1.25)
+
+ax2 = ax1.twinx()
+ax2.spined["top"].set_visibility(False)
+ax2.bar(x + 0.18, q2_summary["sla_credit_rate"], width=0.36, color="#02d983", label="SLA credit Rate (%)")
+ax2.set_ylabel("Tickets Issued SLA Credit (%)", color="#02d987", fontweight="bold")
+ax2.yaxis.set_major_formatter(mtick.PercentFormatter())
+ax2.set_ylim(0, 100)
+
+plt.title("Q2: Average Resolution Time & SLA credit Rate by Priority", fontsize=12, fontweight="bold", pad=12)
+fig.legend(loc="upper left", bbox_to_anchor=(0.13, 0.88),frameon=False)
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q2_resolution_and_sla_by_priority.png")
+plt.close()
+
