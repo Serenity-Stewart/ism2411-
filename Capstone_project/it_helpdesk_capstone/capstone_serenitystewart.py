@@ -61,3 +61,9 @@ print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN"
 
 df["is_zero_hour"] = df["resolution_hours"] == 0
 print(f"Flagged {df['is_zero_hour'].sum()} zero-hour resolution tickets.")
+
+missing_channel = df["channel"].isna().sum()
+df["channel"] = df["channel"].fillna("Unknown")
+print(f"Imputed {missing_channel} missing 'channel' values with 'unknown'.")
+print(f"Left {df['satisfaction'].isna().sum()} missing 'satisfaction' values as NaN")
+
