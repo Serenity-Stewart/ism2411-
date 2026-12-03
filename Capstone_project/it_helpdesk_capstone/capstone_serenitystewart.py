@@ -1,3 +1,23 @@
+#M13 Observation:
+# 1.) Column Headers : Having spaces and capital letters ('Opened Date') instead of 'opened_date'
+# 2.) Duplicates of rows with the same ticket ID's / values
+# 3.) Mixed dates:  
+# - being stored as str or object instead of datetime.
+# - mixed ways of typing dates (ex. '02/12/2025' & '2025-01-01')
+# - blank / missing data in Ticket ID's
+# - Placeholders for unknown data (ex. 'unknown' & 'pending')
+# - Incorrect / impossible calender dates (ex. '00/00/0000' & '2025-02-30')
+# 4.) Money stored as str or object instead of a float 
+# 5.) Negative dollars occuring on the high or critical priority data sets.
+# 6.) Typos / whitespace : 'Netwrok' or 'Email ', inconsistant capitalization
+# 7.) Outliers that aren't possible (ex. 9999 or 0 hours)
+# 8.) missing values - (ex. in 'Opened Date' and 'Channel') 
+
+
+
+
+
+
 import os
 from pathlib import Path
 import pandas as pd
