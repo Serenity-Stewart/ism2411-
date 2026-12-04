@@ -1,3 +1,23 @@
+"""
+ISM2411 Capstone - IT_Helpdesk_Analysis
+Author: Serenity Stewart
+Date:   12/04/2026
+
+Business Questions:
+    1.) Which ticket types take longest, and which miss their deadline most? 
+Takes the longest: Hardware, Security, and Network (takes up to 20 - 60+ hours)
+Missed most deadlines: Security, Hardware, and Network ( negative billed amounts from -$75 and -$300)
+
+    2.) Which support channel has the happiest clients? 
+Chat (highest customer satisfaction score)
+
+    3.) Which day of the week is busiest, and did anything unusual happen in the fall?
+Monday and Tuesday (most tickets)
+
+    
+AI Disclosure: AI was used for coding errors and verification on which files my data should correctly
+go in (hence things constantly being moved around)."""
+
 #M13 Observation:
 # 1.) Column Headers : Having spaces and capital letters ('Opened Date') instead of 'opened_date'
 # 2.) Duplicates of rows with the same ticket ID's / values
@@ -13,77 +33,50 @@
 # 7.) Outliers that aren't possible (ex. 9999 or 0 hours)
 # 8.) missing values - (ex. in 'Opened Date' and 'Channel') 
 
-#M13: Raw Data + code ----
 
 from pathlib import Path
 import pandas as pd
 import numpy as np
-
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-DATA_DIR.mkdir(exist_ok=True)
-
-raw_path = DATA_DIR / "capstone_it_helpdesk.csv"
-clean_path = DATA_DIR / "clean_date.csv"
-
-df = pd.read_csv(raw_path)
-
-print("=== M13: RAW DATASET SHAPE ===")
-print(f"Rows: {df.shape[0]}, Columns: {df.shape[1]}\n")
-
-print("=== M13: FIRST 5 ROWS (.head()) ===")
-print(df.head(), "\n")
-
-print("=== M13: DATA TYPES & NON-NULL COUNTS (.info()) ===")
-df.info()
-print()
-
-print("=== M13: SUMMARY STATISTICS (.describe(include='all)) ===")
-print(df.describe(include="all"), "\n")
-
-print("=== M13: MISSING VALUES PER COLUMN ===")
-print(df.isnull().sum(), "\n")
-
-print(f"=== M13: EXACT DUPLICATES FOUND: {df.duplicated().sum()} ===\n")
-
-
-# M14: cleaning --------------
-
 import os
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
 
+# Setup portable project paths
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-CHARTS_DIR = BASE_DIR / "charts"
-
+DATA_DIR.mkdir(exist_ok=True)
 DATA_DIR.mkdir(exist_ok=True)
 CHARTS_DIR.mkdir(exist_ok=True)
-
-os.makedirs("data", exist_ok=True)
-os.makedirs("charts", exist_ok=True)
-
 
 plt.rcParams["figure.dpi"] = 150
 plt.rcParams["axes.spines.top"] = False
 plt.rcParams["axes.spines.right"] = False
 
-raw_path = "Capstone_project/it_helpdesk_capstone/data/capstone_it_helpdesk.csv"
-clean_path = "Capstone_project/it_helpdesk_capstone/data/clean_data.csv"
+# -- 1. LOAD -----------------------------------
 
-df = pd.read_csv(raw_path)
-print(f"Initial dataset shape: {df.shape[0]} rows, {df.shape[1]} columns")
+DATA_FILE = DATA_DIR / "capstone_it_helpdesk.csv"
+df = pd.read_csv(DATA_FILE)
+print("Raw shape:", df.shape)
+print(df.head())
+df.info()
+print(df.isnull().sum())
+print(df.describe(include="all"))
+print(f"Exact duplicates found: {df.duplicates().sum()}")
 
+#-- 2. CLEAN ----------------------------------
+#standardize column names
 df.columns = (
     df.columns.str.strip()
     .str.lower()
     .str.replace(" ", "_", regex=False)
 )
 
+#remove duplicates
 duplicates_removed = df.duplicated().sum()
 df = df.drop_duplicates().copy()
 print(f"Removed {duplicates_removed} exact duplicate rows.")
 
+#fix billed_amount
 df["billed_amount"] = (
     df["billed_amount"]
     .astype(str)
@@ -93,23 +86,27 @@ df["billed_amount"] = (
 )
 df["billed_amount"] = pd.to_numeric(df["billed_amount"], errors="coerce")
 
+#Flag negative amounts as SLA breach credits
 df["is_sla_credit"] = df["billed_amount"] < 0
 print(f"Flagged {df['is_sla_credit'].sum()} negative billed_amount rows as SLA credits.")
 
+# Parse opened_date - coerce bad dates to NaT
 df["opened_date"] = pd.to_datetime(
     df["opened_date"].astype(str).str.strip(),
     format="mixed",
     errors="coerce"
 )
 
+# Drop rows missing essential identifiers
 invalid_dates_removed = df["opened_date"].isna().sum()
 df = df.dropna(subset=["opened_date"]).copy()
 print(f"Dropped {invalid_dates_removed} rows with missing or impossible dates.")
 
+# Fix category typos
 df["category"] = df["category"].astype(str).str.strip().str.title()
 
 typo_corrections = {
-    "Network": "Network",
+    "Netwrok": "Network",
     "Hard Ware": "Hardware",
 }
 df["category"] = df["category"].replace(typo_corrections)
@@ -118,6 +115,7 @@ for col in ["priority", "channel", "client_size"]:
     df[col] = df[col].replace(r"^\s*$", np.nan, regex=True)
     df[col] = df[col].where(df[col].isna(), df[col].astype(str).str.strip().str.title())
 
+# Remove impossible values 
 impossible_hours = (df["resolution_hours"] >= 9999).sum()
 df.loc[df["resolution_hours"] >= 9999, "resolution_hours"] = np.nan
 print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN")
@@ -125,10 +123,13 @@ print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN"
 df["is_zero_hour"] = df["resolution_hours"] == 0
 print(f"Flagged {df['is_zero_hour'].sum()} zero-hour resolution tickets.")
 
+# Fill missing channel with "Unknown"
 missing_channel = df["channel"].isna().sum()
 df["channel"] = df["channel"].fillna("Unknown")
 print(f"Imputed {missing_channel} missing 'channel' values with 'unknown'.")
 print(f"Left {df['satisfaction'].isna().sum()} missing 'satisfaction' values as NaN")
+
+print("Clean shape:", df.shape)
 
 print("\n--- CLEANED DATA SUMMARY ---")
 print(df.info())
@@ -136,9 +137,6 @@ print("\nCategory Value Counts:")
 print(df["category"].value_counts())
 print("\nNumeric Summary:")
 print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
-
-df.to_csv(clean_path, index=False)
-print(f"\nExported {len(df)} clean rows to {clean_path}")
 
 #-------------------
 
