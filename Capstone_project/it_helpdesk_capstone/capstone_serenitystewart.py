@@ -61,8 +61,6 @@ print("Raw shape:", df.shape)
 print(df.head())
 df.info()
 print(df.isnull().sum())
-print(df.describe(include="all"))
-print(f"Exact duplicates found: {df.duplicated().sum()}")
 
 #-- 2. CLEAN ----------------------------------
 #standardize column names
@@ -123,9 +121,9 @@ print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN"
 
 # --- 3. DERIVED COLUMNS -------------------------
 
+df["revenue"] = df["billed_amount"]
+df["quarter"] = df["opened_date"].dt.quarter
 df["month"] = df["opened_date"].dt.to_period("M")
-df["is_zero_hour"] = df["resolution_hours"] == 0
-print(f"Flagged {df['is_zero_hour'].sum()} zero-hour resolution tickets.")
 
 # Fill missing channel with "Unknown"
 missing_channel = df["channel"].isna().sum()
