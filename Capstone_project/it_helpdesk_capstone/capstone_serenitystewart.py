@@ -42,6 +42,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
 
 # Setup portable project paths
+CHARTS_DIR = Path("charts")
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
@@ -61,7 +62,7 @@ print(df.head())
 df.info()
 print(df.isnull().sum())
 print(df.describe(include="all"))
-print(f"Exact duplicates found: {df.duplicates().sum()}")
+print(f"Exact duplicates found: {df.duplicated().sum()}")
 
 #-- 2. CLEAN ----------------------------------
 #standardize column names
@@ -72,9 +73,9 @@ df.columns = (
 )
 
 #remove duplicates
-duplicates_removed = df.duplicated().sum()
-df = df.drop_duplicates().copy()
-print(f"Removed {duplicates_removed} exact duplicate rows.")
+
+df = df.drop_duplicates()
+print("Clean shape:", df.shape)
 
 #fix billed_amount
 df["billed_amount"] = (
@@ -120,6 +121,9 @@ impossible_hours = (df["resolution_hours"] >= 9999).sum()
 df.loc[df["resolution_hours"] >= 9999, "resolution_hours"] = np.nan
 print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN")
 
+# --- 3. DERIVED COLUMNS -------------------------
+
+df["month"] = df["opened_date"].dt.to_period("M")
 df["is_zero_hour"] = df["resolution_hours"] == 0
 print(f"Flagged {df['is_zero_hour'].sum()} zero-hour resolution tickets.")
 
@@ -131,6 +135,7 @@ print(f"Left {df['satisfaction'].isna().sum()} missing 'satisfaction' values as 
 
 print("Clean shape:", df.shape)
 
+# --4. DESCRIPTIVE SUMMARY -------------------
 print("\n--- CLEANED DATA SUMMARY ---")
 print(df.info())
 print("\nCategory Value Counts:")
@@ -138,7 +143,8 @@ print(df["category"].value_counts())
 print("\nNumeric Summary:")
 print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
 
-#-------------------
+#--- 5. BUSINESS QUESTION 1----------------
+# 
 
 q1_summary = (
     df.groupby("category")
@@ -167,7 +173,8 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
 plt.close()
 
-#------------------------
+#-- 6. BUSINESS QUESTION 2----------------------
+#
 
 priority_order = ["Low", "Medium", "High", "Critical"]
 q2_summary = (
@@ -203,7 +210,7 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q2_resolution_and_sla_by_priority.png")
 plt.close()
 
-#----------------------
+#-- 7. BUSINESS QUESTION 3--------------------
 
 csat_df = df.dropna(subset=["resolution_hours", "satisfaction"]).copy()
 bins = [-0.1,2,8,24,500]
@@ -236,9 +243,9 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q3_satisfaction_by_speed.png")
 plt.close()
 
-#--------------------------
+#-- 7B. BUSINESS QUESTION 4------------------------
+#
 
-df["month"] = df["opened_date"].dt.to_period("M")
 q4_summary = (
     df.groupby("month")
     .agg(
@@ -260,12 +267,7 @@ ax1.tick_params(axis="x", rotation=45)
 
 ax2 = ax1.twinx()
 ax2.spines["top"].set_visible(False)
-ax2.bar(q4_summary.index, q4_summary["ticket_volume"], alpha=0.25, color="#9d458b", label="Ticket Volume")
-ax2.set_ylabel("Monthly Ticket Count", color="#74a054", fontweight="bold")
 
-
-plt.title("Q4: Monthly Ticket Volume vs. Net Billed Revenue (2025)", fontsize=12, fontweight="bold", pad=12)
-fig.legend(loc="upper left", bbox_to_anchor=(0.12, 0.88),frameon=False)
-plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q4_monthly_volume_and_revenue.png")
-plt.close()
+# -- 8. SAVE CLEAN DATA --------------------
+df.to_csv(DATA_DIR / "clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
