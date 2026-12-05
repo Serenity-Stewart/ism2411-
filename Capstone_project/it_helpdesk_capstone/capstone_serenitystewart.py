@@ -140,33 +140,37 @@ CHARTS_DIR.mkdir(exist_ok=True)
 #-- 5. BUSINESS QUESTION 1----------------------
 # Question 1: Which ticket type takes longest, and which misses their deadline the most 
 
-channel_df = df[df["channel"] != "Unknown"].copy()
 q1_summary = (
-    df.groupby("channel")
+    df.groupby("category")
     .agg(
-        tickets=("ticket_id", "count"),
-        avg_satisfaction=("satisfaction", "mean"),
+        ticket_count=("ticket_id", "count"),
         avg_resolution_hrs=("resolution_hours", "mean"),
+        sla_miss_rate=("is_sla_credit", lambda s: s.mean() * 100),
     )
-    .sort_values("avg_satisfaction", ascending=False)
+    .sort_values("avg_resolution_hrs", ascending=False)
 )
 print("=== Q1: CLIENT SATISFACTION BY SUPPORT CHANNEL ===")
 print(q1_summary.round(2), "\n")
 
-fig, ax = plt.subplots(figsize=(8, 5))
-colors = ["#059f67", "#9f056e", "#051c9f", "#9f7905"]
-bars = ax.bar(q1_summary.index, q1_summary["avg_satisfaction"])
-ax.set_ylim(0, 5.5)
-ax.set_xlabel("Support Channel")
-ax.set_ylabel("Average Satisfaction Score (1-5 Scale)")
-ax.set_title("Q1: Average Client Satisfaction by Support Channel (2025)", fontsize=12, fontweight="bold", pad=12)
+fig, ax1 = plt.subplots(figsize=(9.5, 5))
+x = np.arange(len(q1_summary))
+ax1.bar(x - 0.18, q1_summary["avg_resolution_hrs"], width=0.36, color="#051c9f", label="Avg resolution Hours")
+ax1.set_ylabel("Average Resolution Hours", color="#059f4f", fontweight="bold")
+ax1.set_xticks(x)
+ax1.set_xticklabels(q1_summary.index, rotation=15)
+ax1.set_ylim(0, q1_summary["avg_resolution_hrs"].max() * 1.25)
 
-for bar in bars:
-    height = bar.get_height()
-    ax.text(bar.get_x() + bar.get_width() / 2, height + 0.1, f"{height:.2f}", ha="center", fontweight="bold")
+ax2 = ax1.twinx()
+ax2.spines["top"].set_visible(False)
+ax2.bar(x + 0.18, q1_summary["sla_miss_rate"], width=0.36, color="#9f0580", label="SLA Miss rate (%)")
+ax2.set_ylabel("Tickets Missing Deadline (%)", color="#839f05", fontweight="bold")
+ax2.yaxis.set_major_formatter(mtick.PercentFormatter())
+ax2.set_ylim(0, max(35, q1_summary["sla_miss_rate"].max() * 1.3))
 
+plt.title("Q1: Resolution Time & SLA Deadline Miss Rate by Ticket Type (2025)", fontsize=12, fontweight="bold", pad=12)
+fig.legend(loc="upper right", bbox_to_anchor=(0.88, 0.88), frameon=False)
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q1_satisfaction_by_channel.png")
+plt.savefig(CHARTS_DIR / "q1_duration_and_sla_by_category.png")
 plt.close()
 
 #--- 6. BUSINESS QUESTION 2----------------
