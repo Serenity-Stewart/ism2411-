@@ -244,7 +244,7 @@ ax2.tick_params(axis="x", rotation=45)
 
 plt.suptitle("Q3: Weekly Ticket Volume & Fall 2025 Operational Surge", fontsize=13, fontweight="bold", y=1.02)
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q3_day_of_week_and_fall_anamaly.png",bbox_inches="tight")
+plt.savefig(CHARTS_DIR / "q3_day_of_week_and_fall_anomaly.png",bbox_inches="tight")
 plt.close()
 
 
