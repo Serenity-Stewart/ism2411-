@@ -250,7 +250,7 @@ plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q3_day_of_week_and_fall_anomaly.png",bbox_inches="tight")
 plt.close()
 
-print("CHARTS SAVED HERE:", CHARTS_DIR.resolve())
+
 # -- 8. SAVE CLEAN DATA --------------------
 df.to_csv(DATA_DIR / "clean_data.csv", index=False)
 print("\nCapstone complete. Clean data saved to data/clean_data.csv")
