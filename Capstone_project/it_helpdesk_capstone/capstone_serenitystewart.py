@@ -166,35 +166,39 @@ plt.savefig(CHARTS_DIR / "q1_satisfaction_by_channel.png")
 plt.close()
 
 #--- 6. BUSINESS QUESTION 2----------------
-# Question 2:
-q1_summary = (
-    df.groupby("category")
-    .agg(
-        ticket_count=("ticket_id", "count"),
-        gross_revenue=("billed_amount", lambda s: s[s > 0].sum()),
-        sla_credits=("billed_amount", lambda s: s[s < 0].sum()),
-        net_revenue=("billed_amount", "sum"),
-    )
-    .sort_values("net_revenue", ascending=True)
-)
-print("=== Q1: REVENUE & SLA CREDITS BY CATEGORY ===")
-print(q1_summary.sort_values("net_revenue", ascending=False).round(2), "\n")
+# Question 2: Which support channel has the happiest clients?
 
-fig, ax = plt.subplots(figsize=(9, 5))
-y_pos = np.arange(len(q1_summary))
-ax.barh(y_pos - 0.18, q1_summary["gross_revenue"], height=0.36, label="Gross Billed Revenue", color="#059f67")
-ax.barh(y_pos + 0.18, q1_summary["net_revenue"], height=0.36, label="Net Revenue (After SLA Credits)", color="#3960a8")
-ax.set_yticks(y_pos)
-ax.set_yticklabels(q1_summary.index)
-ax.xaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
-ax.set_title("Q1: Gross vs. Net Billed Revenue by Ticket Category (2025)", fontsize=12, fontweight="bold", pad=12)
-ax.set_xlabel("Amount (USD)")
-ax.legend(frameon=False, loc="lower right")
+channel_df = df[df["channel"] != "Unknown"].copy()
+q2_summary = (
+    channel_df.groupby("channel")
+    .agg(
+        tickets=("ticket_id", "count"),
+        avg_satisfaction=("satisfaction", "mean"),
+        avg_resolution_hrs=("resolution_hours", "mean"),
+    )
+    .sort_values("avg_satisfaction", ascending=False)
+)
+print("=== Q2: CLIENT SATISFACTION BY SUPPORT CHANNEL ===")
+print(q2_summary.round(2), "\n")
+
+fig, ax = plt.subplots(figsize=(8, 5))
+colors = ["#059f67", "#9f056e", "#051c9f", "#9f7905"]
+bars = ax.bar(q2_summary.index, q2_summary["avg_satisfaction"])
+ax.set_ylim(0, 5.5)
+ax.set_xlabel("Support Channel")
+ax.set_ylabel("Average Satisfaction Score (1-5 Scale)")
+ax.set_title("Q2: Average Client Satisfaction by Support Channel (2025)", fontsize=12, fontweight="bold", pad=12)
+
+for bar in bars:
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width() / 2, height + 0.1, f"{height:.2f}", ha="center", fontweight="bold")
+
 plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
+plt.savefig(CHARTS_DIR / "q2_satisfaction_by_channel.png")
 plt.close()
 
 #-- 7. BUSINESS QUESTION 3--------------------
+# Question 3: Which day of the week is the busiest, and did anything unusual happen in the fall?
 
 csat_df = df.dropna(subset=["resolution_hours", "satisfaction"]).copy()
 bins = [-0.1,2,8,24,500]
