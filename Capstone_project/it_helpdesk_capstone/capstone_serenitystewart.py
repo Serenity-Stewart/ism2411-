@@ -5,8 +5,8 @@ Date:   12/04/2026
 
 Business Questions:
     1.) Which ticket types take longest, and which miss their deadline most? 
-Takes the longest: Hardware, Security, and Network (takes up to 20 - 60+ hours)
-Missed most deadlines: Security, Hardware, and Network ( negative billed amounts from -$75 and -$300)
+Takes the longest: Hardware, Security, and Network (takes up to 20 - 60+ hours). However, Security takes the longest overall.
+Missed most deadlines: Security, Hardware, and Network. Security however also misses the deadline the most.
 
     2.) Which support channel has the happiest clients? 
 Chat (highest customer satisfaction score)
