@@ -134,6 +134,9 @@ print(df["category"].value_counts())
 print("\nNumeric Summary:")
 print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
 
+#can't find line putting graphs in wrong folder - put this code to stop it
+CHARTS_DIR = Path(__file__).resolve().parent / "charts"
+CHARTS_DIR.mkdir(exist_ok=True)
 #-- 5. BUSINESS QUESTION 1----------------------
 # Question 1: Which ticket type takes longest, and which misses their deadline the most 
 
