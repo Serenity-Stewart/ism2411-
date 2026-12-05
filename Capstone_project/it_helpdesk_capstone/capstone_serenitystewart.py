@@ -124,6 +124,7 @@ print(f"Replaced {impossible_hours} impossible resolution_hours (9999) with NaN"
 df["revenue"] = df["billed_amount"]
 df["quarter"] = df["opened_date"].dt.quarter
 df["month"] = df["opened_date"].dt.to_period("M")
+df["day_of_week"] = df["opened_date"].dt.day_name()
 
 # --4. DESCRIPTIVE SUMMARY -------------------
 print("\n--- CLEANED DATA SUMMARY ---")
@@ -200,61 +201,52 @@ plt.close()
 #-- 7. BUSINESS QUESTION 3--------------------
 # Question 3: Which day of the week is the busiest, and did anything unusual happen in the fall?
 
-csat_df = df.dropna(subset=["resolution_hours", "satisfaction"]).copy()
-bins = [-0.1,2,8,24,500]
-labels = ["Fast (0-2 hrs)", "Standard (2-8 hrs)", "Slow (8-24 hrs)", "Delayed (24+ hrs)"]
-csat_df["speed_tier"] = pd.cut(csat_df["resolution_hours"], bins=bins, labels=labels)
-
-q3_summary = (
-    csat_df.groupby("speed_tier", observed=False)
+day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+q3_day = (
+    df.groupby("day_of_week")
     .agg(
-        rated_tickets=("ticket_id", "count"),
-        avg_satisfaction=("satisfaction", "mean"),
+        ticket_volume=("ticket_id", "count"),
+        avg_resolution_hrs=("resolution_hours", "mean"),
     )
+    .reindex(day_order)
 )
+print("=== Q3A: TICKET VOLUME BY DAY OF WEEK ===")
+print(q3_day.round(2), "\n")
 
-print("=== Q3: CUSTOMER SATISFACTION BY RESOLUTION SPEED TIER ===")
-print(q3_summary.round(2), "\n")
-
-fig, ax = plt.subplots(figsize=(8.5, 5))
-colors = ["#2a9d8f", "#2a499d", "#2a329d", "#712a9d"]
-bars = ax.bar(q3_summary.index, q3_summary["avg_satisfaction"], color=colors, width=0.55)
-ax.set_ylim(0, 5.5)
-ax.set_ylabel("Average Satisfaction rating (1-5 Scale)")
-ax.set_title("Q3: Customer Satisfaction Drops Sharply After 24 Hours", fontsize=12, fontweight="bold", pad=12)
-
-for bar in bars:
-    height = bar.get_height()
-    ax.text(bar.get_x() + bar.get_width() / 2, height + 0.1, f"{height:.2f}", ha="center", fontweight="bold")
-
-plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q3_satisfaction_by_speed.png")
-plt.close()
-
-#-- 7B. BUSINESS QUESTION 4------------------------
-#
-
-q4_summary = (
+q3_month = (
     df.groupby("month")
     .agg(
         ticket_volume=("ticket_id", "count"),
         net_revenue=("billed_amount", "sum"),
+        avg_resolution_hrs=("resolution_hours", "mean"),
+        avg_satisfaction=("satisfaction", "mean"),
     )
     .sort_index()
 )
-q4_summary.index = q4_summary.index.astype(str)
+q3_month.index = q3_month.index.astype(str)
+print("=== Q3: MONTHLY TICKET VOLUME & FALL ANOMALY CHECK (2025) ===")
+print(q3_month.round(2), "\n")
 
-print("=== Q4: MONTHLY TICKET VOLUME & NET REVENUE TREND (2025) ===")
-print(q4_summary.round(2), "\n")
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
-fig, ax1 = plt.subplots(figsize=(10, 5))
-ax1.plot(q4_summary.index, q4_summary["net_revenue"], marker="o", linewidth=2.5, color="#7526b1", label="Net Revenue ($)")
-ax1.set_ylabel("Net Billed Revenue (USD)", color="#897e3f", fontweight="bold")
-ax1.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
-ax1.tick_params(axis="x", rotation=45)
+day_colors = ["#8e39a8" if d not in ["Saturday", "Sunday"] else "#9bb1d4" for d in q3_day.index]
+ax1.bar(q3_day.index, q3_day["ticket_volume"], color=day_colors)
+ax1.set_title("Ticket Volume by Day of Week", fontsize=12, fontweight="bold")
+ax1.set_xlabel("Day of Week")
+ax1.set_ylabel("Total Tickets")
+ax1.tick_params(axis="x", rotation=35)
 
-ax2 = ax1.twinx()
-ax2.spines["top"].set_visible(False)
+ax2.plot(q3_month.index, q3_month["avg_resolution_hrs"], marker="o", linewidth=2.5, color="#7526b1", label="Avg Resolution Hrs")
+ax2.set_title("Fall Surge: Resolution Hours Spiked in Sept-Oct 2025", fontsize=12, fontweight="bold")
+ax2.set_xlabel("Month (2025)")
+ax2.set_ylabel("Average Resolution Hours", color="#7526b1", fontweight="bold")
+ax2.tick_params(axis="x", rotation=45)
+
+plt.suptitle("Q3: Weekly Ticket Volume & Fall 2025 Operational Surge", fontsize=13, fontweight="bold", y=1.02)
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q3_day_of_week_and_fall_anamaly.png",bbox_inches="tight")
+plt.close()
+
 
 # -- 8. SAVE CLEAN DATA --------------------
 df.to_csv(DATA_DIR / "clean_data.csv", index=False)
