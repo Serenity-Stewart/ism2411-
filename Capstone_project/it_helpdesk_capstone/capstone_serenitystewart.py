@@ -9,7 +9,7 @@ Takes the longest: Hardware, Security, and Network (takes up to 20 - 60+ hours).
 Missed most deadlines: Security, Hardware, and Network. Security however also misses the deadline the most.
 
     2.) Which support channel has the happiest clients? 
-Chat (highest customer satisfaction score)
+Chat as it has the highest customer satisfaction score of 4.51.
 
     3.) Which day of the week is busiest, and did anything unusual happen in the fall?
 Monday and Tuesday had the most tickets - making it the busiest. Then in the fall between late September through October there was a spike of incidents.
