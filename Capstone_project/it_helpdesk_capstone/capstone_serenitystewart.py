@@ -12,7 +12,7 @@ Missed most deadlines: Security, Hardware, and Network ( negative billed amounts
 Chat (highest customer satisfaction score)
 
     3.) Which day of the week is busiest, and did anything unusual happen in the fall?
-Monday and Tuesday (most tickets)
+Monday and Tuesday had the most tickets - making it the busiest. Then in the fall between late September through October there was a spike of incidents.
 
     
 AI Disclosure: AI was used for coding errors and verification on which files my data should correctly
