@@ -125,14 +125,6 @@ df["revenue"] = df["billed_amount"]
 df["quarter"] = df["opened_date"].dt.quarter
 df["month"] = df["opened_date"].dt.to_period("M")
 
-# Fill missing channel with "Unknown"
-missing_channel = df["channel"].isna().sum()
-df["channel"] = df["channel"].fillna("Unknown")
-print(f"Imputed {missing_channel} missing 'channel' values with 'unknown'.")
-print(f"Left {df['satisfaction'].isna().sum()} missing 'satisfaction' values as NaN")
-
-print("Clean shape:", df.shape)
-
 # --4. DESCRIPTIVE SUMMARY -------------------
 print("\n--- CLEANED DATA SUMMARY ---")
 print(df.info())
@@ -141,9 +133,40 @@ print(df["category"].value_counts())
 print("\nNumeric Summary:")
 print(df[["resolution_hours", "billed_amount", "satisfaction"]].describe())
 
-#--- 5. BUSINESS QUESTION 1----------------
-# 
+#-- 5. BUSINESS QUESTION 1----------------------
+# Question 1: Which ticket type takes longest, and which misses their deadline the most 
 
+channel_df = df[df["channel"] != "Unknown"].copy()
+q1_summary = (
+    df.groupby("channel")
+    .agg(
+        tickets=("ticket_id", "count"),
+        avg_satisfaction=("satisfaction", "mean"),
+        avg_resolution_hrs=("resolution_hours", "mean"),
+    )
+    .sort_values("avg_satisfaction", ascending=False)
+)
+print("=== Q1: CLIENT SATISFACTION BY SUPPORT CHANNEL ===")
+print(q1_summary.round(2), "\n")
+
+fig, ax = plt.subplots(figsize=(8, 5))
+colors = ["#059f67", "#9f056e", "#051c9f", "#9f7905"]
+bars = ax.bar(q1_summary.index, q1_summary["avg_satisfaction"])
+ax.set_ylim(0, 5.5)
+ax.set_xlabel("Support Channel")
+ax.set_ylabel("Average Satisfaction Score (1-5 Scale)")
+ax.set_title("Q1: Average Client Satisfaction by Support Channel (2025)", fontsize=12, fontweight="bold", pad=12)
+
+for bar in bars:
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width() / 2, height + 0.1, f"{height:.2f}", ha="center", fontweight="bold")
+
+plt.tight_layout()
+plt.savefig(CHARTS_DIR / "q1_satisfaction_by_channel.png")
+plt.close()
+
+#--- 6. BUSINESS QUESTION 2----------------
+# Question 2:
 q1_summary = (
     df.groupby("category")
     .agg(
@@ -169,43 +192,6 @@ ax.set_xlabel("Amount (USD)")
 ax.legend(frameon=False, loc="lower right")
 plt.tight_layout()
 plt.savefig(CHARTS_DIR / "q1_revenue_by_category.png")
-plt.close()
-
-#-- 6. BUSINESS QUESTION 2----------------------
-#
-
-priority_order = ["Low", "Medium", "High", "Critical"]
-q2_summary = (
-    df.groupby("priority")
-    .agg(
-        tickets=("ticket_id", "count"),
-        avg_resolution_hrs=("resolution_hours", "mean"),
-        sla_credit_rate=("is_sla_credit", lambda s: s.mean() * 100),
-    )
-    .reindex(priority_order)
-)
-print("=== Q2: RESOLUtiON HOURS & SLA CREDIT RATE BY PRIORITY ===")
-print(q2_summary.round(2), "\n")
-
-fig, ax1 = plt.subplots(figsize=(8.5, 5))
-x = np.arange(len(q2_summary))
-ax1.bar(x - 0.18, q2_summary["avg_resolution_hrs"], width=0.36, color="#2a34ba", label= "Avg Resolution Hours")
-ax1.set_ylabel("Average Resolution Hours", color="#513f89", fontweight="bold")
-ax1.set_xticks(x)
-ax1.set_xticklabels(q2_summary.index)
-ax1.set_ylim(0, q2_summary["avg_resolution_hrs"].max() * 1.25)
-
-ax2 = ax1.twinx()
-ax2.spines["top"].set_visible(False)
-ax2.bar(x + 0.18, q2_summary["sla_credit_rate"], width=0.36, color="#02d983", label="SLA credit Rate (%)")
-ax2.set_ylabel("Tickets Issued SLA Credit (%)", color="#02d987", fontweight="bold")
-ax2.yaxis.set_major_formatter(mtick.PercentFormatter())
-ax2.set_ylim(0, 100)
-
-plt.title("Q2: Average Resolution Time & SLA credit Rate by Priority", fontsize=12, fontweight="bold", pad=12)
-fig.legend(loc="upper left", bbox_to_anchor=(0.13, 0.88),frameon=False)
-plt.tight_layout()
-plt.savefig(CHARTS_DIR / "q2_resolution_and_sla_by_priority.png")
 plt.close()
 
 #-- 7. BUSINESS QUESTION 3--------------------
