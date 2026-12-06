@@ -1,6 +1,6 @@
 # ISM2411 Capstone — IT_helpdesk Analysis
 
-https://www.youtube.com/watch?v=LoZPR-QDsR4
+[![Capstone video](https://www.youtube.com/watch?v=LoZPR-QDsR4)]
 
 ## How to Run This Code
 1. Clone or download this repository and navigate to the project folder in your terminal.
